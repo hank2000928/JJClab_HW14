@@ -74,7 +74,7 @@ vers=4 指定使用 NFSv4；_netdev 告訴系統這是網路檔案系統，開�
 | NIS | Master Server | Client |
 | NFS | Server | Client |
 
-| 設定項目 | 目前設定／成果 |
+| 設定項目 | 目前設定 |
 |---|---|
 | NIS Master | sle15-b |
 | NIS Server IP | 192.168.146.100 |
@@ -90,7 +90,7 @@ vers=4 指定使用 NFSv4；_netdev 告訴系統這是網路檔案系統，開�
 | RPC Port | TCP／UDP 834 |
 | 允許來源 | 127.0.0.0/8、192.168.146.0/24 |
 
-| 設定項目 | 目前設定／成果 |
+| 設定項目 | 目前設定 |
 |---|---|
 | NFS Server | sle15-b |
 | Server IP | 192.168.146.100 |
@@ -105,3 +105,23 @@ vers=4 指定使用 NFSv4；_netdev 告訴系統這是網路檔案系統，開�
 | NFS 服務 Port | 2049/tcp |
 | 共享目錄擁有者 | UID/GID 26000:26000 |
 | Server 檔案系統 | XFS |
+
+## 概念題回答
+
+| fstab 欄位／選項 | 意義（作答） |
+|---|---|
+| 遠端路徑 | 指定 NFS Server 的 IP 或主機名稱及共享目錄，例如 `192.168.146.100:/srv/nfs/shared_data`。 |
+| 本地掛載點 | 指定 Client 的掛載目錄，例如 `/mnt/nfs_share`，用來存取 Server 的共享檔案。 |
+| `nfs` | 指定檔案系統類型為 NFS，透過 NFS 協定掛載遠端目錄。 |
+| `defaults` | 使用預設掛載選項，如 rw、suid、dev、exec、auto、nouser、async。 |
+| `noatime` | 不因一般讀取而更新檔案存取時間，減少時間戳記更新負擔。 |
+| `_netdev` | 將掛載視為網路檔案系統，讓 systemd 安排適當的開機網路掛載順序。 |
+| `0 0` | 第一個 0 不使用 dump 備份；第二個 0 不進行 fsck 開機檢查。 |
+
+| 小題 | 問題 | 作答 |
+|---|---|---|
+| 5-1-1 | root_squash 的安全意義；no_root_squash 有何風險？ | root_squash 將 Client root（UID 0）映射為 Server 匿名使用者，降低遠端 root 濫用共享目錄的風險；no_root_squash 保留 root 身分，Client 遭入侵時可能修改或刪除 Server 共享資料。 |
+| 5-1-2 | 寫一條僅允許 192.168.1.0/24 唯讀的 /etc/exports。 | `/srv/nfs/shared_data 192.168.1.0/24(ro,sync,root_squash,no_subtree_check)` |
+| 5-1-3 | rw／ro、sync／async、no_subtree_check、all_squash 各做什麼？ | rw 允許讀寫；ro 僅允許讀取；sync 在資料達穩定儲存要求後回覆成功；async 可提前回覆但增加斷電資料遺失風險；no_subtree_check 停用子目錄檢查，減少額外檢查負擔；all_squash 將所有 Client 使用者映射為匿名身分。 |
+| 5-1-4 | exportfs -a／-r／-v 差別？ | -a 匯出設定檔中的所有共享目錄；-r 重新同步匯出設定並移除已失效匯出；-v 詳細列出匯出目錄及選項。修改設定後常用 exportfs -ra 套用。 |
+| 5-1-5 | _netdev 為何對開機掛載很重要？ | _netdev 讓 systemd 將掛載視為依賴網路的遠端檔案系統，安排適當的開機掛載順序，降低網路尚未就緒導致的失敗風險。 |
