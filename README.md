@@ -99,7 +99,7 @@ vers=4 指定使用 NFSv4；_netdev 告訴系統這是網路檔案系統，開�
 | Client 掛載目錄 | /mnt/nfs_share |
 | 遠端來源 | 192.168.146.100:/srv/nfs/shared_data |
 | 允許掛載網段 | 192.168.146.0/24 |
-| 匯出選項 | rw,sync,root_squash |
+| 匯出選項 | rw,sync,no_root_squash |
 | 掛載選項（fstab） | rw,noatime,_netdev |
 | 實際 NFS 版本 | NFSv4.2 |
 | NFS 服務 Port | 2049/tcp |
